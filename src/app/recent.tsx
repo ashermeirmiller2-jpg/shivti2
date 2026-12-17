@@ -62,7 +62,7 @@ export default function RecentlyPlayedScreen() {
           <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={[styles.tab, styles.tabActive]}>
             <Text style={[styles.tabText, styles.tabTextActive]}>Recently Played ({items.length})</Text>
           </View>
-          <Link href="/favorites" asChild>
+          <Link href="/favorites?tab=queue" asChild>
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: false }} style={styles.tab}>
               <Text style={styles.tabText}>Up Next Queue ({queue.length})</Text>
             </Pressable>

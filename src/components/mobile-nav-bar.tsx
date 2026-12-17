@@ -1,11 +1,9 @@
-import { Link as RouterLink, usePathname } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { publicDesign as design } from '@/constants/public-design';
 import { PublicIcon } from '@/components/public-icon';
-
-const Link: any = RouterLink;
 
 const MOBILE_TABS = [
   { href: '/', label: 'Home', match: (p: string) => p === '/' },
@@ -17,6 +15,7 @@ const MOBILE_TABS = [
 
 export function MobileNavBar() {
   const pathname = usePathname() || '/';
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const [hydrated, setHydrated] = useState(false);
 
@@ -26,91 +25,69 @@ export function MobileNavBar() {
   if (pathname.startsWith('/admin') || pathname === '/player') return null;
 
   return (
-    <View role="navigation" accessibilityLabel="Mobile navigation" style={styles.bar} testID="mobile-nav-bar">
+    <nav
+      aria-label="Mobile navigation"
+      data-testid="mobile-nav-bar"
+      style={{
+        position: 'fixed',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 18,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        backgroundColor: '#ffffff',
+        borderTop: `1px solid ${design.colors.border}`,
+        padding: '6px 6px max(8px, env(safe-area-inset-bottom))',
+        boxShadow: '0 -4px 16px rgba(14, 40, 64, 0.08)',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+      }}
+    >
       {MOBILE_TABS.map((tab) => {
         const active = tab.match(pathname);
         return (
-          <Link key={tab.href} href={tab.href as never} asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityState={{ selected: active }}
-              style={[styles.tab, active && styles.tabActive]}
-            >
-              <View style={styles.iconWrap}>
-                {tab.label === 'Search' ? (
-                  <PublicIcon name="search" size={18} color={active ? design.colors.accent : design.colors.muted} />
-                ) : tab.label === 'Library' ? (
-                  <PublicIcon name="star" size={18} filled={active} color={active ? design.colors.accent : design.colors.muted} />
-                ) : (
-                  <Text style={[styles.glyph, active && styles.glyphActive]}>
-                    {tab.label === 'Home' ? '⌂' : tab.label === 'Rabbis' ? '◉' : '▦'}
-                  </Text>
-                )}
-              </View>
-              <Text numberOfLines={1} style={[styles.label, active && styles.labelActive]}>
-                {tab.label}
-              </Text>
-            </Pressable>
-          </Link>
+          <button
+            key={tab.href}
+            type="button"
+            aria-current={active ? 'page' : undefined}
+            onClick={() => router.push(tab.href as never)}
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 3,
+              minHeight: 48,
+              padding: '5px 2px',
+              border: 0,
+              borderRadius: 12,
+              cursor: 'pointer',
+              backgroundColor: active ? design.colors.tint : 'transparent',
+              color: active ? design.colors.accentInk : design.colors.muted,
+              fontWeight: active ? 800 : 600,
+              fontSize: 11,
+            }}
+          >
+            <span style={{ height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, lineHeight: 1 }}>
+              {tab.label === 'Search' ? (
+                <PublicIcon name="search" size={18} color={active ? design.colors.accent : design.colors.muted} />
+              ) : tab.label === 'Library' ? (
+                <PublicIcon name="star" size={18} filled={active} color={active ? design.colors.accent : design.colors.muted} />
+              ) : tab.label === 'Home' ? (
+                '⌂'
+              ) : tab.label === 'Rabbis' ? (
+                '◉'
+              ) : (
+                '▦'
+              )}
+            </span>
+            <span style={{ whiteSpace: 'nowrap' }}>{tab.label}</span>
+          </button>
         );
       })}
-    </View>
+    </nav>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: {
-    position: 'fixed' as any,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    backgroundColor: '#ffffff',
-    borderTopWidth: 1,
-    borderTopColor: design.colors.border,
-    paddingHorizontal: 6,
-    paddingTop: 6,
-    paddingBottom: 8,
-    shadowColor: '#0e2840',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 5,
-    borderRadius: 12,
-    minHeight: 48,
-  },
-  tabActive: {
-    backgroundColor: design.colors.tint,
-  },
-  iconWrap: {
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glyph: {
-    fontSize: 16,
-    color: design.colors.muted,
-    lineHeight: 20,
-  },
-  glyphActive: {
-    color: design.colors.accent,
-  },
-  label: {
-    marginTop: 3,
-    fontSize: 11,
-    fontWeight: '600',
-    color: design.colors.muted,
-  },
-  labelActive: {
-    color: design.colors.accentInk,
-    fontWeight: '800',
-  },
-});

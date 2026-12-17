@@ -1,5 +1,5 @@
 import { publicDesign as design } from '@/constants/public-design';
-import { Link as RouterLink } from 'expo-router';
+import { Link as RouterLink, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -12,10 +12,15 @@ import { subscribeCatalogUpdate } from '@/lib/instant-catalog';
 const Link: any = RouterLink;
 
 export default function FavoritesScreen() {
+  const params = useLocalSearchParams<{ tab?: string }>();
   const { favorites, recent } = useListenerLibrary();
   const { toggleFavorite, play, seekTo, resumePlayback, removeFromQueue, clearQueue } = useListenerActions();
   const { activeRecording, isPlaying, queue } = useListenerPlayback();
-  const [tab, setTab] = useState<'favorites' | 'queue'>('favorites');
+  const [tab, setTab] = useState<'favorites' | 'queue'>(() => (params.tab === 'queue' ? 'queue' : 'favorites'));
+  useEffect(() => {
+    if (params.tab === 'queue') setTab('queue');
+    else if (params.tab === 'favorites') setTab('favorites');
+  }, [params.tab]);
   const [recordings, setRecordings] = useState<ListenerRecording[]>(() => getInstantListenerRecordings());
   const [loading, setLoading] = useState(() => !getInstantListenerRecordings().length);
   const [error, setError] = useState<string | null>(null);

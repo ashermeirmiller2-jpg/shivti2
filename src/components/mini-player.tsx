@@ -219,7 +219,7 @@ export function MiniPlayer() {
 }
 
 const styles = StyleSheet.create({
-  fixedWeb: { position: 'fixed' as any, left: '50%' as any, transform: [{ translateX: '-50%' as any }] },
+  fixedWeb: { position: 'fixed' as any, left: 0, right: 0, marginLeft: 'auto' as any, marginRight: 'auto' as any },
   panelFixedWeb: { position: 'fixed' as any },
   dockEyebrow: { color: '#b8dcd4', fontSize: 9, fontWeight: '700', letterSpacing: 1.8, marginBottom: 4 },
   panelEyebrow: { color: design.colors.accentInk, fontSize: 9, fontWeight: '700', letterSpacing: 1.7 },
