@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Say voice="Polly.Joey">Welcome to Shivti Torah. The hotline is reconnecting. Please stay on the line.</Say>
+  <Pause length="15"/>
+  <Say voice="Polly.Joey">Thank you for waiting. We are getting the library ready.</Say>
+  <Pause length="15"/>
+  <Say voice="Polly.Joey">We will try your call again now.</Say>
+  <Redirect method="POST">https://darchei-torah.onrender.com/api/hotline/voice?reconnect=1</Redirect>
+</Response>

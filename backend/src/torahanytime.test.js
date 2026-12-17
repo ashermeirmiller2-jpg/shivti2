@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const { fetchTorahAnytimeRecordings, normalizeTorahAnytimeLecture } = require('./torahanytime');
+const { classifyBreitowitzLecture, breitowitzProfile } = require('./breitowitz');
+const { folderLibrary } = require('./rabbi-library');
+const lecture = { id: 485615, title: 'Parashas Lech Lecha', desc: 'A shiur description', duration: 1506,
+  date_recorded: '2026-10-23', date_created: '2026-10-23T15:07:05.000Z', audio_url: 'https://proxier.torahanytime.com/example.mp3' };
+async function run() {
+  const normalized = normalizeTorahAnytimeLecture(lecture, '1210', 5787);
+  assert.equal(normalized.id, 'torahanytime-485615');
+  assert.equal(normalized.durationSeconds, 1506);
+  assert.equal(normalized.rabbiName, 'Rabbi M Pfeifer');
+  assert.equal(normalized.streamUrl, lecture.audio_url);
+  assert.equal(normalized.folderPath[1].name, '5787');
+  assert.equal(normalizeTorahAnytimeLecture({ id: 2, title: 'No audio' }, '1210'), null);
+  assert.equal(normalizeTorahAnytimeLecture({ ...lecture, speaker: 1210 }, '414'), null);
+  assert.equal(classifyBreitowitzLecture({ title: 'Q&A: Daily life', category: 102 }), 'qa');
+  assert.equal(classifyBreitowitzLecture({ title: 'Questions and Answers on Pesach', category: 8 }), 'qa');
+  assert.equal(classifyBreitowitzLecture({ title: 'The Light of Chanukah' }), 'holidays');
+  assert.equal(classifyBreitowitzLecture({ title: 'The special day', categories: [{ id: 8, name: 'Holidays' }] }), 'holidays');
+  assert.equal(classifyBreitowitzLecture({ title: 'The Sojourn of Yaakov', category: 23 }), 'parsha');
+  for (const title of ['Mishlei Chapter 3', 'Daily Halacha: Breakfast', 'Pirkei Avos Chapter 2']) assert.equal(classifyBreitowitzLecture({ title, category: 131 }), null);
+  assert.equal(normalizeTorahAnytimeLecture({ ...lecture, has_password: true }, '414'), null);
+  assert.equal(normalizeTorahAnytimeLecture({ ...lecture, is_torahanytime_plus: true }, '414'), null);
+  assert.equal(normalizeTorahAnytimeLecture({ ...lecture, title: 'Mishlei Chapter 3', category: 131 }, '414'), null);
+  const parsha = normalizeTorahAnytimeLecture({ ...lecture, category: 23, subcategories: [{ name: 'Lech Lecha' }] }, '414', 5787);
+  const qa = normalizeTorahAnytimeLecture({ ...lecture, id: 10, title: 'Q&A: Questions for today' }, '414', 5786);
+  assert.equal(parsha.rabbiName, breitowitzProfile.name);
+  assert.equal(parsha.coverUrl, breitowitzProfile.photoUrl);
+  assert.equal(parsha.folderPath[1].name, 'Parsha');
+  assert.equal(qa.folderPath.at(-1).name, '5786');
+  const catalog = [parsha, qa];
+  const root = folderLibrary(catalog, breitowitzProfile);
+  assert.equal(root.folder.recordingCount, 2);
+  assert.deepEqual(root.folders.map((item) => [item.name, item.recordingCount]), [['Parsha', 1], ['Q&A', 1]]);
+  assert.equal(root.recordings.length, 0, 'Nested recordings stay in their folders');
+  const leaf = folderLibrary(catalog, breitowitzProfile, qa.folderPath.at(-1).id);
+  assert.equal(leaf.recordings[0].id, qa.id);
+  assert.deepEqual(leaf.ancestors.map((item) => item.name), [breitowitzProfile.name, 'Q&A', '5786']);
+  assert.equal(folderLibrary(catalog, breitowitzProfile, 'missing'), null);
+  assert.equal(folderLibrary(catalog, breitowitzProfile, 'empty', [{ id: 'empty', name: 'Empty' }]).folder.recordingCount, 0);
+  const mixed = folderLibrary([...catalog, { id: 'direct', folderPath: [breitowitzProfile] }], breitowitzProfile);
+  assert.equal(mixed.recordings[0].id, 'direct', 'Mixed levels preserve both folders and direct recordings');
+
+  const offsets = [];
+  let pending = 0, maxPending = 0;
+  const recordings = await fetchTorahAnytimeRecordings({ speakerId: '414', fetchImpl: async (url, options) => {
+    assert.equal(options.headers.Platform, 'web');
+    assert.match(String(url), /\/speakers\/414\/lectures\?/);
+    const offset = Number(url.searchParams.get('offset'));
+    offsets.push(offset);
+    pending++; maxPending = Math.max(maxPending, pending);
+    await new Promise((resolve) => setImmediate(resolve));
+    pending--;
+    return { ok: true, json: async () => ({ resultsCount: 1101, lecture: Array.from({ length: Math.min(100, 1101 - offset) }, (_, index) => ({ ...lecture, speaker: 414, id: offset + index + 1 })) }) };
+  } });
+  assert.equal(recordings.length, 1101, 'Older qualifying shiurim after the first 1,000 must be included');
+  assert.equal(new Set(recordings.map((item) => item.id)).size, 1101);
+  assert.equal(offsets.at(-1), 1100);
+  assert.ok(maxPending <= 3, 'Catalog fetches use bounded concurrency');
+  assert.equal(recordings[0].folderPath[0].id, breitowitzProfile.id);
+  await assert.rejects(fetchTorahAnytimeRecordings({ fetchImpl: async () => ({ ok: false, status: 503 }) }), /503/);
+  console.log('TorahAnytime: selective Breitowitz catalog, existing Pfeifer years, folder counts, mixed levels, full pagination and failure handling passed');
+}
+run().catch((error) => { console.error(error); process.exitCode = 1; });

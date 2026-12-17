@@ -1,0 +1,25 @@
+{
+  "name": "darchei-torah-backend",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node src/request-security.test.js && node src/recording-admin.test.js && node src/security-api.test.js && node src/recording-date.test.js && node src/category-tree.test.js && node src/home-calendar.test.js && node src/embedded-title.test.js && node src/drive-error.test.js && node src/server.test.js && node src/hotline.test.js && node src/hotline-failover.test.js && node src/hotline-stream.test.js && node src/hotline-menu.test.js && node src/hotline-holiday-menu.test.js && node src/hotline-audio-cache.test.js && node src/search-engine.test.js && node src/search-api.test.js && node src/rabbis-api.test.js && node src/torahanytime.test.js && node src/hotline-upgrades.test.js && node src/kestenbaum.test.js && node --test src/written-edits.test.js",
+    "syntax": "node --check src/server.js",
+    "signalwire:setup": "node scripts/setup-signalwire-hotline.js",
+    "test:search": "node src/search-engine.test.js && node src/search-api.test.js",
+    "test:rabbis": "node src/rabbis-api.test.js && node src/torahanytime.test.js && node src/kestenbaum.test.js",
+    "test:hotline": "node src/hotline.test.js && node src/hotline-failover.test.js && node src/hotline-stream.test.js && node src/hotline-menu.test.js && node src/hotline-holiday-menu.test.js && node src/hotline-audio-cache.test.js && node src/hotline-upgrades.test.js",
+    "test:security": "node src/request-security.test.js && node src/security-api.test.js"
+  },
+  "dependencies": {
+    "@hebcal/core": "^6.13.0",
+    "@signalwire/compatibility-api": "^3.2.1",
+    "bidi-js": "1.0.3",
+    "express": "^5.1.0",
+    "googleapis": "^176.0.0",
+    "multer": "^2.0.2",
+    "pdfkit": "0.17.2",
+    "ws": "8.23.1"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/_expo/static/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/shivti-transcripts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/shivti-catalog.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, stale-while-revalidate=86400" }
+      ]
+    }
+  ],
+  "functions": {
+    "api/audio-chunk.mjs": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    { "source": "/api/((?!proxy|audio-chunk|stream).*)", "destination": "/api/proxy?path=/api/$1" },
+    { "source": "/rabbis/:id", "destination": "/rabbis/_id" },
+    { "source": "/categories/:id", "destination": "/categories/_id" },
+    { "source": "/collections/:id", "destination": "/collections/_id" },
+    { "source": "/recordings/:id", "destination": "/recordings/_id" }
+  ]
+}
