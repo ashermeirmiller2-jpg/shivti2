@@ -253,7 +253,7 @@ export const PublicHeader = memo(function PublicHeader({ query: value, setQuery:
                 <Pressable
                   onPress={() => setMobileMenuOpen(false)}
                   accessibilityState={{ selected: isActive }}
-                  style={[styles.mobileDrawerItem, isActive && styles.mobileDrawerItemActive]}
+                  style={StyleSheet.flatten([styles.mobileDrawerItem, isActive && styles.mobileDrawerItemActive])}
                 >
                   <Text style={[styles.mobileDrawerText, isActive && styles.mobileDrawerTextActive]}>{item.label}</Text>
                   <Text style={[styles.mobileDrawerArrow, isActive && styles.mobileDrawerTextActive]}>→</Text>
@@ -262,13 +262,13 @@ export const PublicHeader = memo(function PublicHeader({ query: value, setQuery:
             );
           })}
           <Link href="/recent" asChild>
-            <Pressable onPress={() => setMobileMenuOpen(false)} style={[styles.mobileDrawerItem, pathname === '/recent' && styles.mobileDrawerItemActive]}>
+            <Pressable onPress={() => setMobileMenuOpen(false)} style={StyleSheet.flatten([styles.mobileDrawerItem, pathname === '/recent' && styles.mobileDrawerItemActive])}>
               <Text style={[styles.mobileDrawerText, pathname === '/recent' && styles.mobileDrawerTextActive]}>Recently Played</Text>
               <Text style={[styles.mobileDrawerArrow, pathname === '/recent' && styles.mobileDrawerTextActive]}>→</Text>
             </Pressable>
           </Link>
           <Link href="/search" asChild>
-            <Pressable onPress={() => setMobileMenuOpen(false)} style={[styles.mobileDrawerItem, pathname === '/search' && styles.mobileDrawerItemActive]}>
+            <Pressable onPress={() => setMobileMenuOpen(false)} style={StyleSheet.flatten([styles.mobileDrawerItem, pathname === '/search' && styles.mobileDrawerItemActive])}>
               <Text style={[styles.mobileDrawerText, pathname === '/search' && styles.mobileDrawerTextActive]}>Search & Filters</Text>
               <Text style={[styles.mobileDrawerArrow, pathname === '/search' && styles.mobileDrawerTextActive]}>→</Text>
             </Pressable>
